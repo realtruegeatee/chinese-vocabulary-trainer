@@ -10,11 +10,12 @@ export function clearSpeechCache() { cache.clear(); }
 export async function playMandarin(text: string): Promise<void> {
   if (playing) throw new Error("Bitte warte, bis die aktuelle Aussprache beendet ist.");
   playing = true;
-  const context = new AudioContext({ sampleRate: 24000 });
+  let context: AudioContext | undefined;
   const sources = new Set<AudioBufferSourceNode>();
   let playhead = 0;
   let playback: Promise<void> = Promise.resolve();
   const schedule = (samples: Float32Array) => {
+    if (!context) throw new Error("Audio konnte nicht gestartet werden.");
     const buffer = context.createBuffer(1, samples.length, 24000);
     buffer.copyToChannel(new Float32Array(samples), 0);
     const source = context.createBufferSource();
@@ -24,20 +25,40 @@ export async function playMandarin(text: string): Promise<void> {
     source.start(playhead); playhead += buffer.duration;
   };
   try {
-    if (context.state === "suspended") await context.resume();
+    // Safari's ambient audio session is muted by the phone's silent switch.
+    // Select media playback before opening audio, while still in the click gesture.
+    if ("audioSession" in navigator && navigator.audioSession && typeof navigator.audioSession === "object") {
+      Object.assign(navigator.audioSession, { type: "playback" });
+    }
+    const AudioContextClass = window.AudioContext ?? ("webkitAudioContext" in window ? window.webkitAudioContext : undefined);
+    if (typeof AudioContextClass !== "function") throw new Error("Dieser Browser unterstützt keine Sprachausgabe.");
+    // Use the device's supported output rate; PCM buffers retain their 24 kHz
+    // source rate and the browser resamples them for the speakers.
+    context = new AudioContextClass({ latencyHint: "playback" });
+    const unlock = context.createBufferSource();
+    unlock.buffer = context.createBuffer(1, 1, context.sampleRate);
+    unlock.connect(context.destination);
+    unlock.start();
+    if (context.state !== "running") await context.resume();
     if (context.state !== "running") throw new Error("Audio konnte nicht gestartet werden.");
     const { data } = await supabase.auth.getSession();
     if (!data.session) throw new Error("Bitte anmelden, um die Aussprache zu hören.");
     for (const chunk of chunkSpeechText(text)) {
       const cacheKey = `${data.session.user.id}:${chunk}`;
       const existing = cache.get(cacheKey);
-      if (existing) { existing.forEach(schedule); await playback; continue; }
+      if (existing) {
+        if (context.state !== "running") await context.resume();
+        existing.forEach(schedule); await playback; continue;
+      }
       const response = await fetch("/api/speech", {
         method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
         body: JSON.stringify({ text: chunk }),
       });
       if (!response.ok) throw new Error(speechErrorMessage(await response.json().catch(() => null)));
       if (!response.body) throw new Error("Die Aussprache enthält kein Audio.");
+      // A mobile browser can interrupt output during the synthesis wait.
+      if (context.state !== "running") await context.resume();
+      if (context.state !== "running") throw new Error("Audio konnte nicht gestartet werden. Bitte erneut auf Vorlesen tippen.");
       let pending = new Uint8Array(0), completed = false;
       const samples: Float32Array[] = [];
       const parser = createParser({ onEvent(event) {
@@ -64,7 +85,9 @@ export async function playMandarin(text: string): Promise<void> {
       await playback;
     }
   } finally {
-    for (const source of sources) source.stop();
-    await context.close(); playing = false;
+    try {
+      for (const source of sources) source.stop();
+      if (context && context.state !== "closed") await context.close();
+    } finally { playing = false; }
   }
 }

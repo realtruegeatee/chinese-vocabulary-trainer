@@ -18,6 +18,7 @@
 - The Windows package is served through a Lovable Assets ZIP pointer linked from the home page — keeps large binaries out of deployment bundles while preserving a same-origin download.
 - Text/vision AI calls live in `src/lib/ai.server.ts` and authenticated `vocab.functions.ts`; speech streams through the authenticated `/api/speech` route with its own server-only helper — keeps keys private while preserving streaming audio.
 - Mandarin pronunciation uses a shared streamed PCM player with account-scoped session replay caching; persisted service-only gateway blocks stop further synthesis after access/credit denials until an owner restores access and clears the block.
+- Speech output opens at the device's native sample rate, unlocks during the click gesture, and uses a playback audio session where supported; PCM buffers remain 24 kHz so mobile output is resampled rather than rejected or muted.
 - Answer checking for typed input is pure logic in `src/lib/answer.ts` with tests next to it — no AI cost for typed answers.
 - User data (decks, cards, card_progress) is read and written directly from the browser client under RLS scoped to `user_id`.
 - Practice sessions use `/practice` multi-deck selection and preset/custom counts passed as `decks`/`count` search params; the entry `$id` is not the selection, and paginated card loading plus an uncapped all-words sentinel avoids truncating larger rounds.
