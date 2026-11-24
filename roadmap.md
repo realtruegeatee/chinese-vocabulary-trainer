@@ -1,5 +1,6 @@
 # Hanzi Heft
 ## Pronunciation
+- [ ] Diagnose silent reading aloud, repair the failing audio path, and verify playback.
 - [x] Add Mandarin playback for reading texts, vocabulary lists and practice; verified real vocabulary audio and replay.
 ## Resume tests
 - [x] Save and restore grammar and vocabulary rounds, selection, answers, drawings and scores per account; verified real typed answers, handwriting, checked feedback and next grammar question after navigation and reload (43 tests pass).
