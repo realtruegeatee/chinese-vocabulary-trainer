@@ -1,0 +1,24 @@
+Hanzi Heft – Windows (64 Bit)
+
+1. Die gesamte ZIP-Datei über „Alle extrahieren“ entpacken.
+2. Im entpackten Ordner „Hanzi Heft.exe“ starten.
+3. Mit deinem bisherigen Konto anmelden.
+
+Alle Dateien im Ordner werden benötigt. Eine Installation ist nicht nötig.
+Du kannst eine Verknüpfung zu „Hanzi Heft.exe“ auf dem Desktop erstellen.
+
+Diese App benötigt Internet und zeigt die veröffentlichte Version von
+Hanzi Heft. Deine Vokabeln bleiben in deinem bestehenden Konto.
+Aktualisierungen der veröffentlichten Website erscheinen automatisch.
+
+Die App ist nicht digital signiert; Windows kann deshalb eine Warnung zeigen.
+Öffne sie nur, wenn du diesem Download vertraust.
+
+Verwende in der Desktop-App E-Mail und Passwort zur Anmeldung.
+Die Google-Anmeldung öffnet den normalen Browser und meldet dich dort an,
+überträgt diese Anmeldung aber nicht zurück in die Desktop-App.
+Die Website im normalen Browser:
+https://inkling-chinese-recall.lovable.app
+
+Das Windows-Paket wurde unter Linux erstellt. Ein Start unter Windows
+und die Anmeldung innerhalb der Windows-App konnten hier nicht getestet werden.

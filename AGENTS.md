@@ -1,0 +1,26 @@
+<!-- LOVABLE:BEGIN -->
+> [!IMPORTANT]
+> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
+> published git history — force pushing, or rebasing/amending/squashing commits
+> that are already pushed — as it rewrites history on Lovable's side and the
+> user will likely lose their project history.
+>
+> Commits you push to the connected branch sync back to Lovable and show up in
+> the editor, so keep the branch in a working state.
+<!-- LOVABLE:END -->
+
+## Architecture rules
+- Grammar rounds read selected decks under user RLS and pass their exact card vocabulary to generation and shared token validation; word-segmentation validation rejects unknown characters and new compounds while allowing groups of complete cards, and level-specific bounds and local order checking keep grammar separate from vocabulary progress.
+- Pinyin practice prompts and solutions use the dedicated system-font token and NFC display normalization, not decorative heading fonts, to keep tone-mark glyphs consistent online and offline.
+- PWA uses a preview-guarded registration wrapper and generated Workbox caching with `/offline` fallback; account-scoped IndexedDB snapshots power a public offline route without bypassing protected online-route guards, and logout clears snapshots. Offline self-check exercises do not write online progress.
+- Compound-word generation reads eligible source decks under user RLS in `vocab.functions.ts`; `compound-words.ts` conservatively matches numbered lessons by book prefix and validates every generated character — unnumbered lists never borrow from unrelated decks.
+- Desktop packaging lives in `electron/` and loads the published HTTPS app in a sandboxed Electron window — TanStack server functions stay hosted rather than being incorrectly bundled as a static offline app.
+- The Windows package is served through a Lovable Assets ZIP pointer linked from the home page — keeps large binaries out of deployment bundles while preserving a same-origin download.
+- Text/vision AI calls live in `src/lib/ai.server.ts` and authenticated `vocab.functions.ts`; speech streams through the authenticated `/api/speech` route with its own server-only helper — keeps keys private while preserving streaming audio.
+- Mandarin pronunciation uses a shared streamed PCM player with account-scoped session replay caching; persisted service-only gateway blocks stop further synthesis after access/credit denials until an owner restores access and clears the block.
+- Answer checking for typed input is pure logic in `src/lib/answer.ts` with tests next to it — no AI cost for typed answers.
+- User data (decks, cards, card_progress) is read and written directly from the browser client under RLS scoped to `user_id`.
+- Practice sessions use `/practice` multi-deck selection and preset/custom counts passed as `decks`/`count` search params; the entry `$id` is not the selection, and paginated card loading plus an uncapped all-words sentinel avoids truncating larger rounds.
+- Spreadsheet uploads (.numbers/.xlsx/.csv/.ods) are parsed in the browser with SheetJS and submitted sequentially as bounded text batches through `src/lib/sheet-import.ts`, repeating lesson/column headers — compact wide tables otherwise generate enough structured output to exceed server CPU limits.
+
+- In-progress tests and practice selection use schema-validated, account-scoped local storage restored after hydration; grammar saves exact token order, vocabulary saves the queue, result and normalized drawing strokes, and logout clears saved tests. This preserves same-device rounds without replaying grading writes or leaking another account’s answers.

@@ -1,0 +1,7 @@
+{
+  "name": "hanzi-heft-desktop",
+  "version": "1.0.0",
+  "description": "Hanzi Heft für Windows",
+  "main": "main.cjs",
+  "private": true
+}
