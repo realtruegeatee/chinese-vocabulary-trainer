@@ -32,4 +32,5 @@
 - [x] Verify published start/login pages and document unavailable Windows launch/login testing.
 ## Premium
 - [x] Premium monthly subscription (0.99 €) unlocking read-aloud; owner account free; checkout, webhook, status page and billing portal.
-- [ ] Go live: legal pages (terms, refund, privacy) and verification in the Payments tab (needs your legal name).
+- [x] Create public terms, refund and privacy pages identifying the supplied legal seller and confirmed contact address; verified signed-out access on mobile and desktop and four routing tests.
+- [ ] Go live: publish policy pages, complete readiness and identity verification in the Payments tab, and await payment-provider approval (requires owner action).

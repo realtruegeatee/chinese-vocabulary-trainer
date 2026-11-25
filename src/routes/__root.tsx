@@ -18,6 +18,7 @@ import { registerOfflineApp } from "@/lib/pwa";
 import { clearTestSessions } from "@/lib/test-session";
 import { clearOfflineVocabulary } from "@/lib/offline";
 import { clearSpeechCache } from "@/lib/speech-player";
+import { PolicyLinks } from "@/components/PolicyPage";
 
 function NotFoundComponent() {
   return (
@@ -123,6 +124,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
+      <footer className="border-t px-4 py-5"><PolicyLinks /></footer>
       <Toaster position="top-center" />
     </QueryClientProvider>
   );

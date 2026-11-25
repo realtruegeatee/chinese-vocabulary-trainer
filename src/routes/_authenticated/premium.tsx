@@ -8,6 +8,7 @@ import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { usePremium } from "@/hooks/use-premium";
 import { getPaddleEnvironment, openPremiumCheckout } from "@/lib/paddle";
 import { createBillingPortal } from "@/utils/payments.functions";
+import { PolicyLinks } from "@/components/PolicyPage";
 
 export const Route = createFileRoute("/_authenticated/premium")({
   validateSearch: z.object({ checkout: z.string().optional() }),
@@ -71,6 +72,7 @@ function PremiumPage() {
           : <Button size="lg" className="mt-4 w-full" disabled={busy} onClick={buy}>{busy ? <Loader2 className="animate-spin" /> : "Premium abonnieren"}</Button>}
       </div>
       <p className="mt-4 text-xs text-muted-foreground">Die Zahlung wird von unserem Zahlungspartner Paddle.com als Händler abgewickelt.</p>
+      <div className="mt-4"><PolicyLinks /></div>
     </main>
   </>;
 }
