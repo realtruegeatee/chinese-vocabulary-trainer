@@ -14,10 +14,12 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as AuthenticatedPracticeRouteImport } from './routes/_authenticated/practice'
+import { Route as AuthenticatedPremiumRouteImport } from './routes/_authenticated/premium'
 import { Route as ApiSpeechRouteImport } from './routes/api/speech'
 import { Route as AuthenticatedDecksIndexRouteImport } from './routes/_authenticated/decks.index'
 import { Route as AuthenticatedDecksIdRouteImport } from './routes/_authenticated/decks.$id'
 import { Route as AuthenticatedDecksNewRouteImport } from './routes/_authenticated/decks.new'
+import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as AuthenticatedDecksIdPracticeModeRouteImport } from './routes/_authenticated/decks.$id_.practice.$mode'
 
 const IndexRoute = IndexRouteImport.update({
@@ -44,6 +46,11 @@ const AuthenticatedPracticeRoute = AuthenticatedPracticeRouteImport.update({
   path: '/practice',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPremiumRoute = AuthenticatedPremiumRouteImport.update({
+  id: '/premium',
+  path: '/premium',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiSpeechRoute = ApiSpeechRouteImport.update({
   id: '/api/speech',
   path: '/api/speech',
@@ -64,6 +71,12 @@ const AuthenticatedDecksNewRoute = AuthenticatedDecksNewRouteImport.update({
   path: '/decks/new',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicPaymentsWebhookRoute =
+  ApiPublicPaymentsWebhookRouteImport.update({
+    id: '/api/public/payments/webhook',
+    path: '/api/public/payments/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedDecksIdPracticeModeRoute =
   AuthenticatedDecksIdPracticeModeRouteImport.update({
     id: '/decks/$id_/practice/$mode',
@@ -76,10 +89,12 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/offline': typeof OfflineRoute
   '/practice': typeof AuthenticatedPracticeRoute
+  '/premium': typeof AuthenticatedPremiumRoute
   '/api/speech': typeof ApiSpeechRoute
   '/decks/$id': typeof AuthenticatedDecksIdRoute
   '/decks/new': typeof AuthenticatedDecksNewRoute
   '/decks/': typeof AuthenticatedDecksIndexRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/decks/$id/practice/$mode': typeof AuthenticatedDecksIdPracticeModeRoute
 }
 export interface FileRoutesByTo {
@@ -87,10 +102,12 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/offline': typeof OfflineRoute
   '/practice': typeof AuthenticatedPracticeRoute
+  '/premium': typeof AuthenticatedPremiumRoute
   '/api/speech': typeof ApiSpeechRoute
   '/decks/$id': typeof AuthenticatedDecksIdRoute
   '/decks/new': typeof AuthenticatedDecksNewRoute
   '/decks': typeof AuthenticatedDecksIndexRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/decks/$id/practice/$mode': typeof AuthenticatedDecksIdPracticeModeRoute
 }
 export interface FileRoutesById {
@@ -100,10 +117,12 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/offline': typeof OfflineRoute
   '/_authenticated/practice': typeof AuthenticatedPracticeRoute
+  '/_authenticated/premium': typeof AuthenticatedPremiumRoute
   '/api/speech': typeof ApiSpeechRoute
   '/_authenticated/decks/$id': typeof AuthenticatedDecksIdRoute
   '/_authenticated/decks/new': typeof AuthenticatedDecksNewRoute
   '/_authenticated/decks/': typeof AuthenticatedDecksIndexRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/_authenticated/decks/$id_/practice/$mode': typeof AuthenticatedDecksIdPracticeModeRoute
 }
 export interface FileRouteTypes {
@@ -113,10 +132,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/offline'
     | '/practice'
+    | '/premium'
     | '/api/speech'
     | '/decks/$id'
     | '/decks/new'
     | '/decks/'
+    | '/api/public/payments/webhook'
     | '/decks/$id/practice/$mode'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -124,10 +145,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/offline'
     | '/practice'
+    | '/premium'
     | '/api/speech'
     | '/decks/$id'
     | '/decks/new'
     | '/decks'
+    | '/api/public/payments/webhook'
     | '/decks/$id/practice/$mode'
   id:
     | '__root__'
@@ -136,10 +159,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/offline'
     | '/_authenticated/practice'
+    | '/_authenticated/premium'
     | '/api/speech'
     | '/_authenticated/decks/$id'
     | '/_authenticated/decks/new'
     | '/_authenticated/decks/'
+    | '/api/public/payments/webhook'
     | '/_authenticated/decks/$id_/practice/$mode'
   fileRoutesById: FileRoutesById
 }
@@ -149,6 +174,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   OfflineRoute: typeof OfflineRoute
   ApiSpeechRoute: typeof ApiSpeechRoute
+  ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -188,6 +214,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPracticeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/premium': {
+      id: '/_authenticated/premium'
+      path: '/premium'
+      fullPath: '/premium'
+      preLoaderRoute: typeof AuthenticatedPremiumRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/speech': {
       id: '/api/speech'
       path: '/api/speech'
@@ -216,6 +249,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDecksNewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/payments/webhook': {
+      id: '/api/public/payments/webhook'
+      path: '/api/public/payments/webhook'
+      fullPath: '/api/public/payments/webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/decks/$id_/practice/$mode': {
       id: '/_authenticated/decks/$id_/practice/$mode'
       path: '/decks/$id/practice/$mode'
@@ -228,6 +268,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedPracticeRoute: typeof AuthenticatedPracticeRoute
+  AuthenticatedPremiumRoute: typeof AuthenticatedPremiumRoute
   AuthenticatedDecksIdRoute: typeof AuthenticatedDecksIdRoute
   AuthenticatedDecksNewRoute: typeof AuthenticatedDecksNewRoute
   AuthenticatedDecksIndexRoute: typeof AuthenticatedDecksIndexRoute
@@ -236,6 +277,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPracticeRoute: AuthenticatedPracticeRoute,
+  AuthenticatedPremiumRoute: AuthenticatedPremiumRoute,
   AuthenticatedDecksIdRoute: AuthenticatedDecksIdRoute,
   AuthenticatedDecksNewRoute: AuthenticatedDecksNewRoute,
   AuthenticatedDecksIndexRoute: AuthenticatedDecksIndexRoute,
@@ -251,6 +293,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   OfflineRoute: OfflineRoute,
   ApiSpeechRoute: ApiSpeechRoute,
+  ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
