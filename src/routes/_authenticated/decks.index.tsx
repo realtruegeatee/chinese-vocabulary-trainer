@@ -55,7 +55,6 @@ function Decks() {
       </Button>
       <ul className="mt-6 space-y-3">
         <li><Button asChild variant="secondary" className="w-full"><Link to="/practice">Üben: Lektionen, Modus & Anzahl wählen</Link></Button></li>
-        <li><Button asChild variant="secondary" className="w-full"><Link to="/premium">Premium: Vorlesen freischalten</Link></Button></li>
         <li><Button asChild variant="secondary" className="w-full"><Link to="/offline">Offline lernen & App installieren</Link></Button></li>
         {isLoading && <li className="text-muted-foreground">Lädt…</li>}
         {data?.length === 0 && (

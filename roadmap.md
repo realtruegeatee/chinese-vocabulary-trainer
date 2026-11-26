@@ -30,7 +30,7 @@
 - [x] Create a secure desktop window for the published Hanzi Heft app.
 - [x] Package and inspect a Windows x64 download.
 - [x] Verify published start/login pages and document unavailable Windows launch/login testing.
-## Premium
+## Premium (paused)
 - [x] Premium monthly subscription (0.99 €) unlocking read-aloud; owner account free; checkout, webhook, status page and billing portal.
 - [x] Create public terms, refund and privacy pages identifying the supplied legal seller and confirmed contact address; verified signed-out access on mobile and desktop and four routing tests.
-- [ ] Go live: publish policy pages, complete readiness and identity verification in the Payments tab, and await payment-provider approval (requires owner action).
+- [x] Pause Premium purchases and promotions; make speech available to all signed-in accounts while retaining existing subscription management.

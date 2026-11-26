@@ -25,5 +25,5 @@
 - Spreadsheet uploads (.numbers/.xlsx/.csv/.ods) are parsed in the browser with SheetJS and submitted sequentially as bounded text batches through `src/lib/sheet-import.ts`, repeating lesson/column headers — compact wide tables otherwise generate enough structured output to exceed server CPU limits.
 
 - In-progress tests and practice selection use schema-validated, account-scoped local storage restored after hydration; grammar saves exact token order, vocabulary saves the queue, result and normalized drawing strokes, and logout clears saved tests. This preserves same-device rounds without replaying grading writes or leaking another account’s answers.
-- Premium entitlement is decided only by the SQL `has_premium(env)` function (owner email or active/paid-through Paddle subscription), checked server-side in `/api/speech`; client UI only mirrors it — keeps audio access unspoofable.
+- Speech requires a verified signed-in account but no subscription; the retained billing page only manages existing subscriptions and never opens checkout while Premium is paused — preserves cancellation access without selling disabled plans.
 - Seller policies use separate public content routes outside the authenticated layout and shared footer links — payment review and visitors must be able to read them without signing in.

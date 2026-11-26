@@ -24,7 +24,7 @@ function Refund() {
       <p>Für die Abwicklung gelten ergänzend die <a className="text-primary underline" href="https://www.paddle.com/legal/refund-policy">Erstattungsbedingungen von Paddle</a>. Die Rückzahlung erfolgt gemäß Paddles Abwicklung; die Zeit bis zur Gutschrift hängt von der Zahlungsart ab.</p>
     </PolicySection>
     <PolicySection title="Abo kündigen">
-      <p>Eine Kündigung beendet künftige Verlängerungen, ist aber kein Erstattungsantrag. Du kannst auf der <Link className="text-primary underline" to="/premium">Premium-Seite</Link> „Abo verwalten oder kündigen“ wählen. Ohne Erstattung bleibt dein bezahlter Zugang bis zum Ende des bezahlten Monats bestehen. Wenn eine Zahlung erstattet wird, kann der zugehörige Premium-Zugang enden.</p>
+      <p>Neue Abos werden derzeit nicht angeboten; Vorlesen ist ohne Abo verfügbar. Eine Kündigung eines bestehenden Abos beendet künftige Verlängerungen, ist aber kein Erstattungsantrag. Du kannst auf der <Link className="text-primary underline" to="/premium">Abo-Seite</Link> „Abo verwalten oder kündigen“ wählen. Die Freigabe des Vorlesens kündigt ein bestehendes Abo nicht automatisch.</p>
     </PolicySection>
   </PolicyPage>;
 }

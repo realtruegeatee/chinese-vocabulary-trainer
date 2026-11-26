@@ -1,9 +1,6 @@
 import { createParser } from "eventsource-parser";
 import { supabase } from "@/integrations/supabase/client";
-import { getPaddleEnvironment } from "./paddle";
 import { chunkSpeechText, decodePCM, speechErrorMessage } from "./speech";
-
-export class PremiumRequiredError extends Error { constructor() { super("Vorlesen ist eine Premium-Funktion."); this.name = "PremiumRequiredError"; } }
 
 let playing = false;
 const cache = new Map<string, Float32Array[]>();
@@ -55,11 +52,10 @@ export async function playMandarin(text: string): Promise<void> {
       }
       const response = await fetch("/api/speech", {
         method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
-        body: JSON.stringify({ text: chunk, environment: getPaddleEnvironment() }),
+        body: JSON.stringify({ text: chunk }),
       });
       if (!response.ok) {
         const payload: unknown = await response.json().catch(() => null);
-        if (payload && typeof payload === "object" && "code" in payload && payload.code === "premium_required") throw new PremiumRequiredError();
         throw new Error(speechErrorMessage(payload));
       }
       if (!response.body) throw new Error("Die Aussprache enthält kein Audio.");

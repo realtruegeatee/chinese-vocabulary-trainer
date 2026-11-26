@@ -16,10 +16,6 @@ export const Route = createFileRoute("/api/speech")({
     if (error || !data?.claims.sub) return Response.json({ message: "Bitte erneut anmelden." }, { status: 401 });
     const body: unknown = await request.json().catch(() => null);
     const input = speechInputSchema.safeParse(body);
-    const env = body && typeof body === "object" && "environment" in body && body.environment === "sandbox" ? "sandbox" : "live";
-    const premium = await client.rpc("has_premium", { check_env: env });
-    if (premium.error) return Response.json({ message: "Premium-Status konnte nicht geprüft werden." }, { status: 503 });
-    if (premium.data !== true) return Response.json({ code: "premium_required", message: "Vorlesen ist eine Premium-Funktion." }, { status: 402 });
     if (!input.success) return Response.json({ message: "Bitte einen gültigen chinesischen Text vorlesen lassen." }, { status: 400 });
     const { requestSpeech, SPEECH_MODEL } = await import("@/lib/speech.server");
     // Privileged service state only: no learner data is read with this client.
