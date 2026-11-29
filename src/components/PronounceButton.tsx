@@ -4,36 +4,56 @@ import { Check, Loader2, Mic, Square, X } from "lucide-react";
 import { toast } from "sonner";
 import { checkPronunciation } from "@/lib/pronunciation.functions";
 import type { PronunciationResult } from "@/lib/pronunciation";
-import { MAX_SECONDS, startRecording, type Recording } from "@/lib/recorder";
+import { MAX_SECONDS, type RecorderSession, type Recording } from "@/lib/recorder";
 import { Button } from "@/components/ui/button";
 
-type Phase = "idle" | "recording" | "checking";
+type Phase = "idle" | "starting" | "recording" | "checking";
 
-export function PronounceButton({ hanzi, pinyin }: { hanzi: string; pinyin: string }) {
+export function PronounceButton({ hanzi, pinyin, session }: { hanzi: string; pinyin: string; session: RecorderSession }) {
   const check = useServerFn(checkPronunciation);
   const [phase, setPhase] = useState<Phase>("idle");
   const [result, setResult] = useState<PronunciationResult | null>(null);
   const recording = useRef<Recording | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const operation = useRef(0);
 
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-    recording.current?.cancel();
+  useEffect(() => {
+    const cancel = () => {
+      operation.current += 1;
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = null;
+      recording.current?.cancel();
+      recording.current = null;
+    };
+    const hide = () => {
+      if (document.visibilityState !== "hidden") return;
+      cancel();
+      setPhase("idle");
+    };
+    document.addEventListener("visibilitychange", hide);
+    return () => { cancel(); document.removeEventListener("visibilitychange", hide); };
   }, []);
 
   async function begin() {
+    if (phase !== "idle") return;
+    const attempt = ++operation.current;
+    setPhase("starting");
     setResult(null);
     try {
-      recording.current = await startRecording();
+      const rec = await session.start();
+      if (attempt !== operation.current) { rec.cancel(); return; }
+      recording.current = rec;
       setPhase("recording");
       timer.current = setTimeout(() => void finish(), MAX_SECONDS * 1000);
     } catch (error) {
+      if (attempt !== operation.current) return;
       toast.error(error instanceof Error ? error.message : "Aufnahme fehlgeschlagen.");
       setPhase("idle");
     }
   }
 
   async function finish() {
+    const attempt = operation.current;
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
     const rec = recording.current;
@@ -47,11 +67,13 @@ export function PronounceButton({ hanzi, pinyin }: { hanzi: string; pinyin: stri
         setPhase("idle");
         return;
       }
-      setResult(await check({ data: { audio: audio.base64, hanzi, pinyin } }));
+      const checked = await check({ data: { audio: audio.base64, hanzi, pinyin } });
+      if (attempt === operation.current) setResult(checked);
     } catch (error) {
+      if (attempt !== operation.current) return;
       toast.error(error instanceof Error ? error.message : "Die Aussprache konnte nicht geprüft werden.");
     } finally {
-      setPhase("idle");
+      if (attempt === operation.current) setPhase("idle");
     }
   }
 
@@ -65,8 +87,8 @@ export function PronounceButton({ hanzi, pinyin }: { hanzi: string; pinyin: stri
           <Square />
         </Button>
       ) : (
-        <Button variant="outline" size="icon" className="shrink-0" disabled={phase === "checking"} onClick={() => void begin()} aria-label={phase === "checking" ? "Aussprache wird geprüft…" : "Aussprache prüfen"} aria-busy={phase === "checking"}>
-          {phase === "checking" ? <Loader2 className="animate-spin" /> : <Mic />}
+        <Button variant="outline" size="icon" className="shrink-0" disabled={phase !== "idle"} onClick={() => void begin()} aria-label={phase === "checking" ? "Aussprache wird geprüft…" : phase === "starting" ? "Mikrofon wird gestartet…" : "Aussprache prüfen"} aria-busy={phase !== "idle"}>
+          {phase !== "idle" ? <Loader2 className="animate-spin" /> : <Mic />}
         </Button>
       )}
       {(phase === "recording" || result) && (

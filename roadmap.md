@@ -1,5 +1,6 @@
 # Hanzi Heft
 ## Pronunciation
+- [x] Reuse a muted microphone connection across attempts and cards; regression tests and signed-in browser checks verify four captures with real grading, intervening read-aloud, next-card reuse and exit cleanup. Physical iPhone verification remains unavailable.
 - [x] Repair device-compatible reading audio initialization and interruption recovery; eight regression tests pass, and signed-in whole-text, sentence and cached replay produce non-silent output at desktop and phone sizes. Physical-device playback remains unverified.
 - [x] Add Mandarin playback for reading texts, vocabulary lists and practice; verified real vocabulary audio and replay.
 ## Resume tests

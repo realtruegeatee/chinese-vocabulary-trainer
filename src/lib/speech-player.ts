@@ -1,6 +1,7 @@
 import { createParser } from "eventsource-parser";
 import { supabase } from "@/integrations/supabase/client";
 import { chunkSpeechText, decodePCM, speechErrorMessage } from "./speech";
+import { prepareSpeechSession } from "./audio-session";
 
 let playing = false;
 const cache = new Map<string, Float32Array[]>();
@@ -27,9 +28,7 @@ export async function playMandarin(text: string): Promise<void> {
   try {
     // Safari's ambient audio session is muted by the phone's silent switch.
     // Select media playback before opening audio, while still in the click gesture.
-    if ("audioSession" in navigator && navigator.audioSession && typeof navigator.audioSession === "object") {
-      Object.assign(navigator.audioSession, { type: "playback" });
-    }
+    prepareSpeechSession();
     const AudioContextClass = window.AudioContext ?? ("webkitAudioContext" in window ? window.webkitAudioContext : undefined);
     if (typeof AudioContextClass !== "function") throw new Error("Dieser Browser unterstützt keine Sprachausgabe.");
     // Use the device's supported output rate; PCM buffers retain their 24 kHz

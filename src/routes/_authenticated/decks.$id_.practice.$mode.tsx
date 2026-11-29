@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, Check, Keyboard, Loader2, PenLine, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { SpeakButton } from "@/components/SpeakButton";
+import { createRecorderSession } from "@/lib/recorder";
 
 export const Route = createFileRoute("/_authenticated/decks/$id_/practice/$mode")({
   beforeLoad: ({ params }) => {
@@ -134,6 +135,20 @@ function Session({
   const [busy, setBusy] = useState(false);
   const [hintUsed, setHintUsed] = useState(false);
   const card = queue[0];
+  const [microphone] = useState(createRecorderSession);
+  const roundFinished = !card;
+  useEffect(() => {
+    const hide = () => { if (document.visibilityState === "hidden") microphone.release(); };
+    const release = () => microphone.release();
+    document.addEventListener("visibilitychange", hide);
+    window.addEventListener("pagehide", release);
+    return () => {
+      document.removeEventListener("visibilitychange", hide);
+      window.removeEventListener("pagehide", release);
+      microphone.release();
+    };
+  }, [microphone]);
+  useEffect(() => { if (roundFinished) microphone.release(); }, [microphone, roundFinished]);
 
   const drawingHanzi = mode === "de-hanzi" || mode === "pinyin-hanzi";
   const drawMode = drawingHanzi || (mode === "de-pinyin" && !typing);
@@ -315,7 +330,7 @@ function Session({
             <div className="mt-4 font-han text-6xl">{card.hanzi}</div>
             <div lang="zh-Latn" className="font-pinyin mt-1 break-words text-lg leading-relaxed text-primary">{card.pinyin.normalize("NFC")}</div>
             <div className="text-lg">{card.german}</div>
-            <div className="mt-3 flex flex-wrap justify-center gap-2"><SpeakButton text={card.hanzi} /><PronounceButton hanzi={card.hanzi} pinyin={card.pinyin} /></div>
+            <div className="mt-3 flex flex-wrap justify-center gap-2"><SpeakButton text={card.hanzi} /><PronounceButton key={card.id} hanzi={card.hanzi} pinyin={card.pinyin} session={microphone} /></div>
           </div>
           <div className="mt-4"><StrokeOrder text={card.hanzi} size={96} collapsible /></div>
           <Button size="lg" className="mt-auto w-full" onClick={next} autoFocus>

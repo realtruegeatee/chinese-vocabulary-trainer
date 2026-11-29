@@ -29,4 +29,5 @@
 - Seller policies use separate public content routes outside the authenticated layout and shared footer links — payment review and visitors must be able to read them without signing in.
 - Review scheduling is pure logic in `src/lib/srs.ts` on `card_progress` fields; daily counts go through the `record_review` RPC — testable grading, atomic streak counts.
 - Pronunciation: the model transcribes audio blind (never sees the target); `gradePronunciation` compares pinyin locally — stops it "hearing" the expected word in noise.
+- Microphone capture is owned by the practice round, reuses a muted stream/context between attempts and cards, and releases on exit, completion or backgrounding; shared audio-session selection preserves capture during read-aloud — avoids repeated hardware acquisition on iOS without recording between attempts.
 - HSK starter decks are static JSON in `public/starter/` copied into user-owned decks — no shared tables or RLS exceptions.
