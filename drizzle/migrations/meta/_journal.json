@@ -8,6 +8,13 @@
       "when": 1795606542958,
       "tag": "0000_premium_subscriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795975119557,
+      "tag": "0001_spaced_repetition_and_streaks",
+      "breakpoints": true
     }
   ]
 }

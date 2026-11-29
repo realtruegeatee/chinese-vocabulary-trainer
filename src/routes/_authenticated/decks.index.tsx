@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LogOut, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { StudySummary } from "@/components/StudySummary";
+import { StarterDecks } from "@/components/StarterDecks";
 
 export const Route = createFileRoute("/_authenticated/decks/")({
   head: () => ({
@@ -48,6 +50,7 @@ function Decks() {
           <LogOut />
         </Button>
       </header>
+      <StudySummary />
       <Button asChild size="lg" className="mt-6 w-full">
         <Link to="/decks/new">
           <Plus /> Vokabeln hochladen
@@ -75,6 +78,7 @@ function Decks() {
           </li>
         ))}
       </ul>
+      {data && <StarterDecks existingNames={data.map((d) => d.name)} />}
     </main>
   );
 }

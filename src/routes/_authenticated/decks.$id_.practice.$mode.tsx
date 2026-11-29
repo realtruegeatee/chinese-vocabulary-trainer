@@ -9,6 +9,10 @@ import { gradeDrawing } from "@/lib/vocab.functions";
 import { checkGerman, checkPinyin, type Verdict } from "@/lib/answer";
 import { isMode, MODES } from "@/lib/modes";
 import { loadAllPracticeCards, parsePracticeSearch, selectSessionCards } from "@/lib/practice";
+import { isDue, scheduleReview, sessionPriority } from "@/lib/srs";
+import { localDay } from "@/lib/stats";
+import { StrokeOrder } from "@/components/StrokeOrder";
+import { PronounceButton } from "@/components/PronounceButton";
 import { useSavedTest } from "@/hooks/use-saved-test";
 import { vocabularySessionSchema, testSessionKey, type DrawingStrokes } from "@/lib/test-session";
 import { DrawPad, type DrawPadHandle } from "@/components/DrawPad";
@@ -36,6 +40,7 @@ export const Route = createFileRoute("/_authenticated/decks/$id_/practice/$mode"
 });
 
 type Card = { id: string; hanzi: string; pinyin: string; german: string };
+type ProgressRow = { card_id: string; streak: number; wrong: number; correct: number; due_at: string | null; interval_days: number; ease: number };
 const SESSION = 10;
 
 function Practice() {
@@ -56,7 +61,7 @@ function Practice() {
       });
       const { data: prog } = await supabase
         .from("card_progress")
-        .select("card_id, streak, wrong, correct")
+        .select("card_id, streak, wrong, correct, due_at, interval_days, ease")
         .eq("mode", m)
         .in("card_id", cards?.map((c) => c.id) ?? []);
       return { all: cards ?? [], prog: prog ?? [] };
@@ -65,7 +70,24 @@ function Practice() {
 
   if (!data) return <Center><Loader2 className="animate-spin" /></Center>;
   if (!data.all.length) return <Center>Dieser Stapel ist leer.</Center>;
-  return <Session key={testSessionKey(user.id, "vocab", deckIds, `${m}:${count}`)} storageKey={testSessionKey(user.id, "vocab", deckIds, `${m}:${count}`)} all={data.all} count={count} prog={data.prog} mode={m} deckId={id} multi={deckIds.length > 1} />;
+  const dueOnly = search.due === true;
+  const now = new Date();
+  const progById = new Map(data.prog.map((p) => [p.card_id, p]));
+  const pool = dueOnly ? data.all.filter((c) => isDue(progById.get(c.id), now)) : data.all;
+  if (!pool.length) {
+    return (
+      <Center>
+        <div className="max-w-sm px-6 text-center">
+          <div className="font-han text-6xl text-primary">好</div>
+          <h1 className="mt-4 font-display text-2xl font-bold text-foreground">Heute nichts fällig</h1>
+          <p className="mt-2">Alle Wiederholungen in diesem Modus sind erledigt. Komm morgen wieder oder übe neue Wörter.</p>
+          <Button asChild className="mt-6"><Link to="/practice">Zur Übungsauswahl</Link></Button>
+        </div>
+      </Center>
+    );
+  }
+  const sessionKey = testSessionKey(user.id, "vocab", deckIds, `${m}:${count}${dueOnly ? ":due" : ""}`);
+  return <Session key={sessionKey} storageKey={sessionKey} all={pool} count={count} prog={data.prog} mode={m} deckId={id} multi={deckIds.length > 1} />;
 }
 
 function Center({ children }: { children: React.ReactNode }) {
@@ -83,7 +105,7 @@ function Session({
 }: {
   all: Card[];
   count: number;
-  prog: { card_id: string; streak: number; wrong: number }[];
+  prog: ProgressRow[];
   mode: keyof typeof MODES;
   deckId: string;
   multi: boolean;
@@ -95,7 +117,8 @@ function Session({
   // Fresh rounds re-pick from the whole pool with the latest progress, so a new
   // test does not repeat the same words.
   const pickRound = () => {
-    const score = new Map([...progMap].map(([id, p]) => [id, p.streak * 2 - p.wrong]));
+    const now = new Date();
+    const score = new Map(all.map((c) => [c.id, sessionPriority(progMap.get(c.id), now)]));
     return selectSessionCards(all, score, count);
   };
   const saved = useSavedTest(storageKey, () => {
@@ -109,6 +132,7 @@ function Session({
   const setQueue = saved.field("queue"), setDone = saved.field("done"), setScore = saved.field("score"), setAnswer = saved.field("answer");
   const setTyping = saved.field("typing"), setResult = saved.field("result"), setStrokes = saved.field("strokes");
   const [busy, setBusy] = useState(false);
+  const [hintUsed, setHintUsed] = useState(false);
   const card = queue[0];
 
   const drawingHanzi = mode === "de-hanzi" || mode === "pinyin-hanzi";
@@ -140,20 +164,25 @@ function Session({
       setBusy(false);
       return;
     }
+    if (hintUsed && r.verdict === "correct") r = { verdict: "almost", text: `Mit Strichfolge-Hilfe gelöst. ${r.text ?? ""}`.trim() };
     setResult(r);
     setBusy(false);
     const ok = r.verdict === "correct";
     setScore((s) => ({ right: s.right + (ok ? 1 : 0), total: s.total + 1 }));
-    const p = progMap.get(card.id) ?? { card_id: card.id, streak: 0, wrong: 0 };
-    const correctCount = ((p as { correct?: number }).correct ?? 0) + (ok ? 1 : 0);
-    (p as { correct?: number }).correct = correctCount;
-    p.streak = ok ? p.streak + 1 : 0;
-    p.wrong = ok ? p.wrong : p.wrong + 1;
-    progMap.set(card.id, p);
+    const p = progMap.get(card.id);
+    const nextState = scheduleReview(p, ok, new Date());
+    const updated: ProgressRow = {
+      card_id: card.id,
+      ...nextState,
+      wrong: (p?.wrong ?? 0) + (ok ? 0 : 1),
+      correct: (p?.correct ?? 0) + (ok ? 1 : 0),
+    };
+    progMap.set(card.id, updated);
     supabase
       .from("card_progress")
-      .upsert({ card_id: card.id, mode, streak: p.streak, wrong: p.wrong, correct: correctCount, updated_at: new Date().toISOString() })
+      .upsert({ ...updated, mode, updated_at: new Date().toISOString() })
       .then(({ error }) => error && console.error(error));
+    supabase.rpc("record_review", { p_day: localDay(), p_correct: ok }).then(({ error }) => error && console.error(error));
   }
 
   function next() {
@@ -166,6 +195,7 @@ function Session({
     });
     if (ok) setDone((d) => d + 1);
     setResult(null);
+    setHintUsed(false);
     setAnswer("");
     setStrokes([]);
     pad.current?.clear();
@@ -234,7 +264,18 @@ function Session({
       {!result && (
         <>
           {drawMode ? (
-            <DrawPad ref={pad} grid={drawingHanzi} initialStrokes={strokes} onStrokesChange={setStrokes} />
+            <>
+              <DrawPad ref={pad} grid={drawingHanzi} initialStrokes={strokes} onStrokesChange={setStrokes} />
+              {drawingHanzi && (
+                <div className="mt-3">
+                  {hintUsed ? (
+                    <StrokeOrder text={card.hanzi} size={96} />
+                  ) : (
+                    <Button variant="ghost" size="sm" onClick={() => setHintUsed(true)}>Hilfe: Strichfolge zeigen</Button>
+                  )}
+                </div>
+              )}
+            </>
           ) : (
             <div className="space-y-2">
               <Input
@@ -274,8 +315,9 @@ function Session({
             <div className="mt-4 font-han text-6xl">{card.hanzi}</div>
             <div lang="zh-Latn" className="font-pinyin mt-1 break-words text-lg leading-relaxed text-primary">{card.pinyin.normalize("NFC")}</div>
             <div className="text-lg">{card.german}</div>
-            <div className="mt-3 flex justify-center"><SpeakButton text={card.hanzi} /></div>
+            <div className="mt-3 flex flex-wrap justify-center gap-2"><SpeakButton text={card.hanzi} /><PronounceButton hanzi={card.hanzi} pinyin={card.pinyin} /></div>
           </div>
+          <div className="mt-4"><StrokeOrder text={card.hanzi} size={96} collapsible /></div>
           <Button size="lg" className="mt-auto w-full" onClick={next} autoFocus>
             Weiter
           </Button>

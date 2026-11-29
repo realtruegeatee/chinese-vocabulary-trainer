@@ -18,6 +18,7 @@ import { Route as RefundRouteImport } from './routes/refund'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedPracticeRouteImport } from './routes/_authenticated/practice'
 import { Route as AuthenticatedPremiumRouteImport } from './routes/_authenticated/premium'
+import { Route as AuthenticatedStatsRouteImport } from './routes/_authenticated/stats'
 import { Route as ApiSpeechRouteImport } from './routes/api/speech'
 import { Route as AuthenticatedDecksIndexRouteImport } from './routes/_authenticated/decks.index'
 import { Route as AuthenticatedDecksIdRouteImport } from './routes/_authenticated/decks.$id'
@@ -69,6 +70,11 @@ const AuthenticatedPremiumRoute = AuthenticatedPremiumRouteImport.update({
   path: '/premium',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedStatsRoute = AuthenticatedStatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiSpeechRoute = ApiSpeechRouteImport.update({
   id: '/api/speech',
   path: '/api/speech',
@@ -111,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/practice': typeof AuthenticatedPracticeRoute
   '/premium': typeof AuthenticatedPremiumRoute
+  '/stats': typeof AuthenticatedStatsRoute
   '/api/speech': typeof ApiSpeechRoute
   '/decks/$id': typeof AuthenticatedDecksIdRoute
   '/decks/new': typeof AuthenticatedDecksNewRoute
@@ -127,6 +134,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/practice': typeof AuthenticatedPracticeRoute
   '/premium': typeof AuthenticatedPremiumRoute
+  '/stats': typeof AuthenticatedStatsRoute
   '/api/speech': typeof ApiSpeechRoute
   '/decks/$id': typeof AuthenticatedDecksIdRoute
   '/decks/new': typeof AuthenticatedDecksNewRoute
@@ -145,6 +153,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/_authenticated/practice': typeof AuthenticatedPracticeRoute
   '/_authenticated/premium': typeof AuthenticatedPremiumRoute
+  '/_authenticated/stats': typeof AuthenticatedStatsRoute
   '/api/speech': typeof ApiSpeechRoute
   '/_authenticated/decks/$id': typeof AuthenticatedDecksIdRoute
   '/_authenticated/decks/new': typeof AuthenticatedDecksNewRoute
@@ -163,6 +172,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/practice'
     | '/premium'
+    | '/stats'
     | '/api/speech'
     | '/decks/$id'
     | '/decks/new'
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/practice'
     | '/premium'
+    | '/stats'
     | '/api/speech'
     | '/decks/$id'
     | '/decks/new'
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/_authenticated/practice'
     | '/_authenticated/premium'
+    | '/_authenticated/stats'
     | '/api/speech'
     | '/_authenticated/decks/$id'
     | '/_authenticated/decks/new'
@@ -281,6 +293,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPremiumRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/stats': {
+      id: '/_authenticated/stats'
+      path: '/stats'
+      fullPath: '/stats'
+      preLoaderRoute: typeof AuthenticatedStatsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/speech': {
       id: '/api/speech'
       path: '/api/speech'
@@ -329,6 +348,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedPracticeRoute: typeof AuthenticatedPracticeRoute
   AuthenticatedPremiumRoute: typeof AuthenticatedPremiumRoute
+  AuthenticatedStatsRoute: typeof AuthenticatedStatsRoute
   AuthenticatedDecksIdRoute: typeof AuthenticatedDecksIdRoute
   AuthenticatedDecksNewRoute: typeof AuthenticatedDecksNewRoute
   AuthenticatedDecksIndexRoute: typeof AuthenticatedDecksIndexRoute
@@ -338,6 +358,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPracticeRoute: AuthenticatedPracticeRoute,
   AuthenticatedPremiumRoute: AuthenticatedPremiumRoute,
+  AuthenticatedStatsRoute: AuthenticatedStatsRoute,
   AuthenticatedDecksIdRoute: AuthenticatedDecksIdRoute,
   AuthenticatedDecksNewRoute: AuthenticatedDecksNewRoute,
   AuthenticatedDecksIndexRoute: AuthenticatedDecksIndexRoute,

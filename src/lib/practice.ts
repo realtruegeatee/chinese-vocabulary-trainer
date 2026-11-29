@@ -2,7 +2,7 @@ export const SESSION_OPTIONS = [10, 20, 30, 50, 100, 200, 500] as const;
 export const ALL_WORDS = Number.MAX_SAFE_INTEGER;
 export const DEFAULT_SESSION = 10;
 
-export type PracticeSearch = { decks: string[]; count: number | undefined };
+export type PracticeSearch = { decks: string[]; count: number | undefined; due?: true };
 
 export function parsePracticeSearch(search: Record<string, unknown>): PracticeSearch {
   const rawDecks: unknown = search["decks"];
@@ -14,7 +14,7 @@ export function parsePracticeSearch(search: Record<string, unknown>): PracticeSe
     typeof rawCount === "number" && Number.isFinite(rawCount) && rawCount > 0
       ? Math.min(Math.floor(rawCount), ALL_WORDS)
       : undefined;
-  return { decks, count };
+  return search["due"] === true ? { decks, count, due: true } : { decks, count };
 }
 
 export function selectSessionCards<T extends { id: string }>(

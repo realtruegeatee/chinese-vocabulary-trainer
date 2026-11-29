@@ -18,6 +18,9 @@ export type Database = {
         Row: {
           card_id: string
           correct: number
+          due_at: string | null
+          ease: number
+          interval_days: number
           mode: string
           streak: number
           updated_at: string
@@ -27,6 +30,9 @@ export type Database = {
         Insert: {
           card_id: string
           correct?: number
+          due_at?: string | null
+          ease?: number
+          interval_days?: number
           mode: string
           streak?: number
           updated_at?: string
@@ -36,6 +42,9 @@ export type Database = {
         Update: {
           card_id?: string
           correct?: number
+          due_at?: string | null
+          ease?: number
+          interval_days?: number
           mode?: string
           streak?: number
           updated_at?: string
@@ -111,6 +120,24 @@ export type Database = {
         }
         Relationships: []
       }
+      learning_settings: {
+        Row: {
+          daily_goal: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          daily_goal?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          daily_goal?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       speech_gateway_blocks: {
         Row: {
           created_at: string
@@ -129,6 +156,27 @@ export type Database = {
           message?: string
           model?: string
           status?: number
+        }
+        Relationships: []
+      }
+      study_days: {
+        Row: {
+          correct: number
+          day: string
+          reviews: number
+          user_id: string
+        }
+        Insert: {
+          correct?: number
+          day: string
+          reviews?: number
+          user_id?: string
+        }
+        Update: {
+          correct?: number
+          day?: string
+          reviews?: number
+          user_id?: string
         }
         Relationships: []
       }
@@ -186,6 +234,10 @@ export type Database = {
     }
     Functions: {
       has_premium: { Args: { check_env?: string }; Returns: boolean }
+      record_review: {
+        Args: { p_correct: boolean; p_day: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

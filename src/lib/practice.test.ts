@@ -19,6 +19,7 @@ describe("practice session selection", () => {
     expect(parsePracticeSearch({ decks: ["a", "b"], count: 30 })).toEqual({ decks: ["a", "b"], count: 30 });
     expect(parsePracticeSearch({ decks: [], count: -5 })).toEqual({ decks: [], count: undefined });
     expect(parsePracticeSearch({})).toEqual({ decks: [], count: undefined });
+    expect(parsePracticeSearch({ decks: ["a"], count: 20, due: true })).toEqual({ decks: ["a"], count: 20, due: true });
   });
   it("accepts a custom larger session of 750 words", () => {
     expect(parsePracticeSearch({ decks: ["a", "b"], count: 750 }).count).toBe(750);

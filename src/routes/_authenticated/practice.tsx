@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useSavedTest } from "@/hooks/use-saved-test";
@@ -8,6 +9,7 @@ import { MODES, type Mode } from "@/lib/modes";
 import { ALL_WORDS, SESSION_OPTIONS } from "@/lib/practice";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { GrammarExercises } from "@/components/GrammarExercises";
 import { ReadingExercise } from "@/components/ReadingExercise";
@@ -46,6 +48,23 @@ function PracticeSetup() {
   const setSelected = (value: Set<string>) => saved.field("selected")([...value]);
   const setMode = saved.field("mode"), setCount = saved.field("count"), setKind = saved.field("kind");
 
+  const [dueOnly, setDueOnly] = useState(false);
+  const selectedIds = [...selected].sort();
+  const { data: dueCount } = useQuery({
+    queryKey: ["due-count", selectedIds, mode],
+    enabled: selectedIds.length > 0 && kind === "vocab",
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from("card_progress")
+        .select("card_id, cards!inner(deck_id)", { count: "exact", head: true })
+        .eq("mode", mode)
+        .in("cards.deck_id", selectedIds)
+        .or(`due_at.is.null,due_at.lte.${new Date().toISOString()}`);
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+
   const totalWords =
     decks?.filter((d) => selected.has(d.id)).reduce((sum, d) => sum + ((d.cards as { count: number }[])[0]?.count ?? 0), 0) ?? 0;
 
@@ -62,7 +81,7 @@ function PracticeSetup() {
     navigate({
       to: "/decks/$id/practice/$mode",
       params: { id: first, mode },
-      search: { decks: ids, count },
+      search: dueOnly ? { decks: ids, count, due: true as const } : { decks: ids, count },
     });
   }
 
@@ -130,8 +149,19 @@ function PracticeSetup() {
       <label className="mt-4 block text-sm font-medium" htmlFor="custom-count">Eigene Wortanzahl</label>
       <Input id="custom-count" className="mt-2" type="number" min={1} max={Number.MAX_SAFE_INTEGER - 1} step={1} placeholder="Wortanzahl" value={count === ALL_WORDS ? "" : count || ""} onChange={(event) => setCount(Math.max(0, Math.floor(Number(event.target.value))))} />
 
-      <Button size="lg" className="mt-8 h-auto min-h-11 w-full whitespace-normal" disabled={!selected.size || !totalWords || !count || !Number.isSafeInteger(count)} onClick={start}>
-        <Play /> Übung starten{selected.size > 0 && ` (${Math.min(count, totalWords)} von ${totalWords} Wörtern)`}
+      <label className="mt-6 flex cursor-pointer items-center gap-3 rounded-lg border bg-card p-4">
+        <Switch checked={dueOnly} onCheckedChange={setDueOnly} aria-label="Nur fällige Wiederholungen" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium">Nur fällige Wiederholungen</span>
+          <span className="block text-sm text-muted-foreground">
+            {selected.size ? `${dueCount ?? "…"} Wörter in diesem Modus heute fällig` : "Wähle zuerst Lektionen aus."}
+          </span>
+        </span>
+      </label>
+      <p className="mt-2 text-xs text-muted-foreground">Auch ohne diese Option kommen fällige Wörter zuerst dran, danach neue Wörter.</p>
+
+      <Button size="lg" className="mt-6 h-auto min-h-11 w-full whitespace-normal" disabled={!selected.size || !totalWords || !count || !Number.isSafeInteger(count) || (dueOnly && dueCount === 0)} onClick={start}>
+        <Play /> Übung starten{selected.size > 0 && (dueOnly ? ` (${Math.min(count, dueCount ?? 0)} fällige Wörter)` : ` (${Math.min(count, totalWords)} von ${totalWords} Wörtern)`)}
       </Button>
       </>}
     </main>

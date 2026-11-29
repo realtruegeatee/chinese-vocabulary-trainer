@@ -27,3 +27,6 @@
 - In-progress tests and practice selection use schema-validated, account-scoped local storage restored after hydration; grammar saves exact token order, vocabulary saves the queue, result and normalized drawing strokes, and logout clears saved tests. This preserves same-device rounds without replaying grading writes or leaking another account’s answers.
 - Speech requires a verified signed-in account but no subscription; the retained billing page only manages existing subscriptions and never opens checkout while Premium is paused — preserves cancellation access without selling disabled plans.
 - Seller policies use separate public content routes outside the authenticated layout and shared footer links — payment review and visitors must be able to read them without signing in.
+- Review scheduling is pure logic in `src/lib/srs.ts` on `card_progress` fields; daily counts go through the `record_review` RPC — testable grading, atomic streak counts.
+- Pronunciation: the model transcribes audio blind (never sees the target); `gradePronunciation` compares pinyin locally — stops it "hearing" the expected word in noise.
+- HSK starter decks are static JSON in `public/starter/` copied into user-owned decks — no shared tables or RLS exceptions.

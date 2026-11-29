@@ -34,3 +34,10 @@
 - [x] Premium monthly subscription (0.99 €) unlocking read-aloud; owner account free; checkout, webhook, status page and billing portal.
 - [x] Create public terms, refund and privacy pages identifying the supplied legal seller and confirmed contact address; verified signed-out access on mobile and desktop and four routing tests.
 - [x] Pause Premium purchases and promotions; make speech available to all signed-in accounts while retaining existing subscription management.
+## Learning upgrades
+- [x] HSK 1–3 starter decks with one-tap import (verified HSK 1 import of 150 words; German meanings are AI-translated).
+- [x] Stroke-order animation and tracing guide in handwriting practice (verified in answer feedback and drawing hint).
+- [x] Spaced repetition: due dates per card and "due today" practice (schedule tests; due-only selection verified).
+- [x] Daily streak, daily goal and learning statistics (verified streak, daily count and goal change).
+- [x] Pronunciation check via microphone recording with feedback (blind transcription; verified with synthetic speech, hum and beeps; real phone microphones unverified).
+- [ ] Tongdao Neu (Bayern, ab 2020) lesson vocabulary: not bundled (copyrighted, no reliable source); waits on the user importing their own book pages via upload.
