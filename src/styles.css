@@ -157,6 +157,12 @@
   }
 }
 
+@utility drawing-no-select {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
 @utility tian-grid {
   background-color: var(--paper);
   background-image:

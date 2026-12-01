@@ -264,7 +264,7 @@ function Session({
         <span className="text-sm text-muted-foreground">{done}/{saved.state.initial.length}</span>
       </div>
       <p className="mt-4 text-center text-xs uppercase tracking-widest text-muted-foreground">{MODES[mode].label}</p>
-      <div className="my-6 flex min-h-24 items-center justify-center text-center">{prompt}</div>
+      <div className={`my-6 flex min-h-24 items-center justify-center text-center ${drawMode ? "drawing-no-select" : ""}`}>{prompt}</div>
       {!result && (mode === "hanzi-de" || mode === "pinyin-de" || mode === "pinyin-hanzi") &&
         <div className="mb-3 flex justify-center"><SpeakButton text={card.hanzi} /></div>}
 

@@ -67,11 +67,13 @@ export const DrawPad = forwardRef<DrawPadHandle, { grid?: boolean; initialStroke
   }));
 
   return (
-    <div>
+    <div className="drawing-no-select">
       <canvas
         ref={canvas}
-        className={`aspect-square w-full touch-none rounded-lg border-2 border-primary/60 text-foreground ${grid ? "tian-grid" : "bg-paper"}`}
+        className={`drawing-no-select aspect-square w-full touch-none rounded-lg border-2 border-primary/60 text-foreground ${grid ? "tian-grid" : "bg-paper"}`}
+        onContextMenu={(e) => e.preventDefault()}
         onPointerDown={(e) => {
+          e.preventDefault();
           e.currentTarget.setPointerCapture(e.pointerId);
           drawing.current = true;
           strokes.current.push([pos(e)]);

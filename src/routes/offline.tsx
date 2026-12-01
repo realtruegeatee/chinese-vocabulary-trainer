@@ -82,7 +82,7 @@ function Offline() {
       </select>
       {card ? <>
         <p className="mt-3 text-sm text-muted-foreground">{index + 1} · {cards.length} Wörter</p>
-        <div className="my-8 text-center">{mode === 'hanzi-de' ? <span className="font-han text-6xl">{card.hanzi}</span> : mode === 'pinyin-de' || mode === 'pinyin-hanzi' ? <span lang="zh-Latn" className="font-pinyin break-words text-3xl leading-relaxed">{card.pinyin.normalize('NFC')}</span> : <span className="font-display text-3xl">{card.german}</span>}</div>
+        <div className={`my-8 text-center ${drawing ? 'drawing-no-select' : ''}`}>{mode === 'hanzi-de' ? <span className="font-han text-6xl">{card.hanzi}</span> : mode === 'pinyin-de' || mode === 'pinyin-hanzi' ? <span lang="zh-Latn" className="font-pinyin break-words text-3xl leading-relaxed">{card.pinyin.normalize('NFC')}</span> : <span className="font-display text-3xl">{card.german}</span>}</div>
         {!revealed && <>
           {mode === 'de-pinyin' && <div className="mb-3 flex justify-center">
             <Button variant="ghost" size="sm" onClick={() => setTyping(!typing)}>
