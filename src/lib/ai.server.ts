@@ -5,14 +5,26 @@ import type { z } from "zod";
 // Zwei Betriebsarten:
 //  - LLM_API_KEY gesetzt  -> eigener OpenAI-kompatibler Anbieter (Standard: NVIDIA build.nvidia.com)
 //  - LLM_API_KEY fehlt    -> Lovable AI Gateway (Fallback, verbraucht Lovable-Credits)
+// Der Zeichen-Check ("drawing") nutzt den eigenen Anbieter nur, wenn LLM_DRAWING_MODEL gesetzt ist:
+// getestete NVIDIA-Bildmodelle haben falsche Zeichen als richtig bewertet.
 const LOVABLE_BASE = "https://ai.gateway.lovable.dev/v1";
 const LOVABLE_MODEL = "openai/gpt-6-astra";
 
 const DEFAULT_BASE = "https://integrate.api.nvidia.com/v1";
-const DEFAULT_TEXT_MODEL = "nvidia/llama-3.3-nemotron-super-49b-v1.5";
-const DEFAULT_VISION_MODEL = "nvidia/llama-3.1-nemotron-nano-vl-8b-v1";
+const DEFAULT_TEXT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b";
+const DEFAULT_VISION_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b";
 
-export type AiModelKind = "text" | "vision";
+export type AiModelKind = "text" | "vision" | "drawing";
+
+type Env = Record<string, string | undefined>;
+
+/** Modell beim eigenen Anbieter, oder null = Lovable AI Gateway verwenden. */
+export function customModelFor(kind: AiModelKind, env: Env): string | null {
+  if (!env["LLM_API_KEY"]) return null;
+  if (kind === "drawing") return env["LLM_DRAWING_MODEL"] || null;
+  if (kind === "vision") return env["LLM_VISION_MODEL"] || DEFAULT_VISION_MODEL;
+  return env["LLM_MODEL"] || DEFAULT_TEXT_MODEL;
+}
 
 function httpErrors(res: Response) {
   if (res.status === 402) throw new Error("Keine AI-Credits mehr verfügbar. Bitte Guthaben aufladen.");
@@ -25,24 +37,20 @@ export async function aiObject<T extends z.ZodTypeAny>(
   messages: ModelMessage[],
   kind: AiModelKind = "text",
 ): Promise<z.infer<T>> {
-  const customKey = process.env["LLM_API_KEY"];
-  return customKey
-    ? customObject(customKey, schema, instructions, messages, kind)
+  const model = customModelFor(kind, process.env);
+  return model
+    ? customObject(process.env["LLM_API_KEY"]!, model, schema, instructions, messages)
     : lovableObject(schema, instructions, messages);
 }
 
 async function customObject<T extends z.ZodTypeAny>(
   apiKey: string,
+  model: string,
   schema: T,
   instructions: string,
   messages: ModelMessage[],
-  kind: AiModelKind,
 ): Promise<z.infer<T>> {
   const baseURL = process.env["LLM_BASE_URL"] || DEFAULT_BASE;
-  const model =
-    kind === "vision"
-      ? process.env["LLM_VISION_MODEL"] || DEFAULT_VISION_MODEL
-      : process.env["LLM_MODEL"] || DEFAULT_TEXT_MODEL;
   const provider = createOpenAI({
     baseURL,
     apiKey,

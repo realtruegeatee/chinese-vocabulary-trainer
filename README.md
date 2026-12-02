@@ -27,13 +27,14 @@ npm run dev
 
 ## Eigener KI-Anbieter statt Lovable-Credits
 
-Alle KI-Aufrufe (außer Aussprache-Check und Vorlesen) laufen über `src/lib/ai.server.ts`.
+Alle KI-Aufrufe (außer Aussprache-Check, Vorlesen und standardmäßig dem Zeichen-Check) laufen über `src/lib/ai.server.ts`.
 Ist `LLM_API_KEY` gesetzt, wird ein OpenAI-kompatibler Anbieter genutzt (Standard: NVIDIA build.nvidia.com).
 Ist er nicht gesetzt, läuft alles wie bisher über das Lovable AI Gateway (Fallback).
 
 1. Key bei build.nvidia.com erzeugen.
 2. Lokal: `.env.local.example` nach `.env.local` kopieren und den Key eintragen.
 3. Live-App: `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_VISION_MODEL` als Server-Secrets im Lovable-Projekt setzen (nicht als `VITE_`-Variable).
-4. Zeichen-Check und Foto-Import mit echten Handschrift-/Listenfotos testen; bei schwachen Ergebnissen `LLM_VISION_MODEL` wechseln.
+4. Foto-Import mit echten Listenfotos testen; bei schwachen Ergebnissen `LLM_VISION_MODEL` wechseln.
+5. Der Zeichen-Check bleibt beim Lovable AI Gateway, außer `LLM_DRAWING_MODEL` ist gesetzt – getestete NVIDIA-Bildmodelle haben falsche Zeichen als richtig bewertet.
 
 Hinweis: `.env` ist im Repo committet (nur öffentliche Supabase-Werte). Keine Keys dort eintragen.
