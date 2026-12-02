@@ -89,6 +89,7 @@ export const extractVocab = createServerFn({ method: "POST" })
       schema,
       "Du extrahierst Chinesisch-Vokabeln aus Lernmaterial. Gib jeden Eintrag mit Hanzi (vereinfachte Zeichen wie im Dokument), Pinyin mit Tonzeichen (z.B. nǐ hǎo) und deutscher Bedeutung zurück. Fehlt Pinyin oder Deutsch im Dokument, ergänze es korrekt. Ignoriere Übungen. Wenn das Material in Lektionen/Kapitel/Units/Tabellenblätter eingeteilt ist, setze das Feld lesson auf den Namen der Lektion (z.B. Lektion 3), sonst auf einen leeren String. Behalte die Reihenfolge bei.",
       [{ role: "user", content: [{ type: "text", text: "Extrahiere alle Vokabeln." }, ...parts, ...textParts] }],
+      "vision",
     );
   });
 
@@ -113,6 +114,7 @@ export const gradeDrawing = createServerFn({ method: "POST" })
       schema,
       `Du bewertest handgeschriebene Antworten eines Chinesisch-Lernenden (Anfänger, Finger auf Handy). Erwartet: ${what}. "correct" = klar richtig (kleine Unsauberkeiten ok). "almost" = erkennbar gemeint, aber z.B. fehlender/zusätzlicher Strich, falscher Ton oder falsches Teilzeichen. "wrong" = anderes Zeichen/Wort oder unleserlich. "recognized" = was du liest. "feedback" = ein kurzer, freundlicher Satz auf Deutsch.`,
       [{ role: "user", content: [{ type: "image", image: new URL(data.image) }] }],
+      "vision",
     );
   });
 
