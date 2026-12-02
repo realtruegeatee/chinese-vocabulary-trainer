@@ -316,6 +316,9 @@ function Session({
           <Button size="lg" className="mt-auto w-full" onClick={check} disabled={busy}>
             {busy ? <Loader2 className="animate-spin" /> : "Prüfen"}
           </Button>
+          {busy && drawMode && (
+            <p role="status" className="mt-2 text-center text-sm text-muted-foreground">Deine Schrift wird geprüft – das kann bis zu einer Minute dauern.</p>
+          )}
         </>
       )}
 
