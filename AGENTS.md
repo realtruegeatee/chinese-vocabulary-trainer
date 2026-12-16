@@ -33,3 +33,4 @@
 - Microphone capture is owned by the practice round, reuses a muted stream/context between attempts and cards, and releases on exit, completion or backgrounding; shared audio-session selection preserves capture during read-aloud — avoids repeated hardware acquisition on iOS without recording between attempts.
 - HSK starter decks are static JSON in `public/starter/` copied into user-owned decks — no shared tables or RLS exceptions.
 - Handwriting canvases and drawing-mode prompts use the shared `drawing-no-select` utility; canvas pointer starts and context menus suppress browser defaults — prevents iOS selection gestures without blocking typed-answer fields.
+- Upload splitting (by lesson, one deck, fixed size) and lesson edits are pure logic in `src/lib/deck-split.ts` applied to the preview rows before saving; lessons are never stored on cards — keeps the schema unchanged and the split testable.
